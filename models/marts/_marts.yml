@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: One row per order with money columns. Net revenue excludes shipping; cancelled/returned orders count as 0.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests:
+          - relationships: {to: ref('dim_customers'), field: customer_id}
+      - name: net_revenue
+        tests: [not_null]
+
+  - name: fct_order_items
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+
+  - name: dim_customers
+    description: Customer attributes plus lifetime value, cohort and segment.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: customer_segment
+        tests:
+          - accepted_values: {values: ["never purchased", "lapsed", "loyal", "repeat", "one-time"]}
+
+  - name: dim_products
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+
+  - name: mart_monthly_kpis
+    columns:
+      - name: order_month
+        tests: [unique, not_null]
+
+  - name: mart_cohort_retention
+    tests:
+      - dbt_utils_free_unique_combination:
+          columns: [cohort_month, months_since_first]

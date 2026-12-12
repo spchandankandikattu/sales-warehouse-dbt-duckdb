@@ -1,0 +1,4 @@
+dbt-duckdb>=1.8
+duckdb
+pandas>=2.0
+numpy
